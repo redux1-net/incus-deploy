@@ -63,3 +63,12 @@
     - { domain: "*", limit_type: "hard", limit_item: "memlock", value: "unlimited"}
     - { domain: "root", limit_type: "soft", limit_item: "memlock", value: "unlimited"}
     - { domain: "root", limit_type: "hard", limit_item: "memlock", value: "unlimited"}
+
+- name: prevent lvm from interfering
+  ansible.builtin.copy:
+    dest: /etc/lvm/lvmlocal.conf
+    content: |
+      devices {
+        global_filter = [ "r|^/dev/zd.*|", "r|^/dev/rbd.*|" ]
+      }
+    backup: true
