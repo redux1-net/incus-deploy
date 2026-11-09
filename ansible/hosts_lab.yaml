@@ -1,0 +1,141 @@
+all:
+  vars:
+    ceph_fsid: "a95786a0-542e-4965-a62a-f6e794d598d0"
+   #ceph_rbd_cache: "2048Mi"
+   #ceph_rbd_cache_max: "1792Mi"
+   #ceph_rbd_cache_target: "1536Mi"
+    ceph_release: "distro"
+    ceph_ipv6_only: false
+
+    incus_name: "lab"
+    incus_release: "stable"
+
+    ovn_name: "lab"
+    ovn_az_name: "labzone"
+    ovn_release: "distro"
+  children:
+    lab:
+      vars:
+       #ansible_connection: community.general.incus
+       #ansible_incus_remote: local
+       #ansible_user: root
+       #ansible_become: no
+       #ansible_incus_project: dev-incus-deploy
+
+        incus_init:
+          network:
+            UPLINK:
+              type: physical
+              config:
+                dns.nameservers: 1.1.1.1,1.0.0.1
+                ipv4.gateway: 192.168.253.1/24
+                ipv4.ovn.ranges: 192.168.253.129-192.168.253.190
+                ipv4.routes: 10.0.0.0/8
+                ipv4.routes.anycast: "true"
+               #ipv6.gateway: 2a02:1748:fc0c:609e::1/64
+               #ipv6.ovn.ranges: 2a02:1748:fc0c:609e:f000::100-2a02:1748:fc0c:609e:f000::200
+               #ipv6.routes: fdd0:db2::/32
+               #ipv6.routes.anycast: "true"
+                mtu: "9000"
+                vlan: 666
+                ovn.ingress_mode: routed
+              local_config:
+                parent: ovsbr0
+              description: Lab network for OVN routers
+           #default:
+           #  type: ovn
+           #  config:
+           #    network: UPLINK
+           #  default: true
+           #  description: Initial OVN network
+          storage:
+            zfs-local:
+              driver: zfs
+              local_config:
+                source: "tank/incus"
+              description: Local ZFS storage pool
+           #ceph-shared:
+           #  driver: ceph
+           #  local_config:
+           #    source: "ceph-incus"
+           #  description: Distributed Ceph storage pool (cluster-wide)
+
+      hosts:
+        lab-node1:
+          ansible_host: 192.168.99.211
+          ceph_ip_address: 192.168.66.11
+         #ceph_network_public: 192.168.200.0/24
+          ceph_network_private: 192.168.66.0/24
+          ceph_disks:
+            - data: scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-part6
+            - data: scsi-0QEMU_QEMU_HARDDISK_drive-scsi1-part6
+          ceph_roles:
+            - client
+            - mon
+            - osd
+            - mgr
+            - mds
+           #- rgw
+
+          ovn_roles:
+            - central
+            - host
+          ovn_ip_address: 192.168.66.11
+
+          incus_roles:
+          - cluster
+          - ui
+          incus_ip_address: 192.168.66.11
+
+        lab-node2:
+          ansible_host: 192.168.99.212
+          ceph_ip_address: 192.168.66.12
+         #ceph_network_public: 192.168.200.0/24
+          ceph_network_private: 192.168.66.0/24
+          ceph_disks:
+            - data: scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-part6
+            - data: scsi-0QEMU_QEMU_HARDDISK_drive-scsi1-part6
+          ceph_roles:
+            - client
+            - mon
+            - osd
+            - mgr
+            - mds
+           #- rgw
+
+          ovn_roles:
+            - central
+            - host
+          ovn_ip_address: 192.168.66.12
+
+          incus_roles:
+          - cluster
+          - ui
+          incus_ip_address: 192.168.66.12
+
+        lab-node3:
+          ansible_host: 192.168.99.213
+          ceph_ip_address: 192.168.66.13
+         #ceph_network_public: 192.168.200.0/24
+          ceph_network_private: 192.168.66.0/24
+          ceph_disks:
+            - data: scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-part6
+            - data: scsi-0QEMU_QEMU_HARDDISK_drive-scsi1-part6
+          ceph_roles:
+            - client
+            - mon
+            - osd
+            - mgr
+            - mds
+           #- rgw
+
+          ovn_roles:
+            - central
+            - host
+          ovn_ip_address: 192.168.66.13
+
+          incus_roles:
+          - cluster
+          - ui
+          incus_ip_address: 192.168.66.13
+
