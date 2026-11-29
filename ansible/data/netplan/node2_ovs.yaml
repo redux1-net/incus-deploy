@@ -5,7 +5,7 @@ network:
   renderer: networkd
   openvswitch:
     other-config:
-      hw-offload: true
+      hw-offload: false
 
   ethernets:
     # loopback IPs for chrony
