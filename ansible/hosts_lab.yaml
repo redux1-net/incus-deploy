@@ -13,6 +13,8 @@ all:
     ovn_name: "lab"
     ovn_az_name: "labzone"
     ovn_release: "distro"
+
+    skip_zfs_install: true
   children:
     lab:
       vars:

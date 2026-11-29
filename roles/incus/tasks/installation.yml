@@ -53,6 +53,7 @@
       - linux-headers-generic
     install_recommends: false
     state: present
+  when: not skip_zfs_install | default('false')
 
 ## TODO clarify if below is needed, or if installation of linux-headers-generic is sufficient?
 ##- name: List installed kernel images
@@ -82,7 +83,7 @@
     state: present
   when: >-
     incus_roles | length > 0 and 'zfs' in incus_init['storage'] |
-    dict2items | json_query('[].value.driver') and ansible_facts['distribution'] == 'Debian'
+    dict2items | json_query('[].value.driver') and ansible_facts['distribution'] == 'Debian' and not skip_zfs_install | default('false')
 
 - name: Install ZFS tools
   ansible.builtin.package:
